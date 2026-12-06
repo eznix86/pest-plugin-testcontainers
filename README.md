@@ -5,7 +5,7 @@
 ## Why use this plugin?
 
 - Test your own containers to ensure it runs smoothly with the expected behavior.
-- Spin up services (Postgres, Redis, Meilisearch, MinIO, and more) in tests with minimal setup.
+- Spin up services (Postgres, Redis, Meilisearch, Garage, and more) in tests with minimal setup.
 - Integrates with Laravel (`database`, `cache`, `scout`, `storage`) in one fluent chain.
 
 ## Table of Contents
@@ -122,7 +122,6 @@ Specialized helpers are available for common Laravel services:
 - `redis(?string $version = null)`
 - `typesense(?string $version = null)`
 - `meilisearch(?string $version = null)`
-- `minio(?string $version = null)`
 - `garage(?string $version = null)`
 
 All specialized builders also support:
@@ -190,7 +189,7 @@ it('uses typesense as laravel scout driver', function () {
 
 ### Storage (`asStorage`)
 
-Use `minio()->asStorage()` or `garage()->asStorage()` to inject an S3 disk and set it as default.
+Use `garage()->asStorage()` to inject an S3 disk and set it as default.
 
 Storage builders support access mode helpers:
 
@@ -198,30 +197,6 @@ Storage builders support access mode helpers:
 - `->public()`
 
 `asStorage()` always propagates this mode to Laravel disk visibility (`filesystems.disks.<disk>.visibility`).
-
-```php
-use Illuminate\Support\Facades\Storage;
-use function Eznix86\PestPluginTestContainers\minio;
-
-it('uses minio as laravel storage', function () {
-    $builder = minio()->credentials('storage_user', 'storage_pass')->asStorage();
-    $container = $builder->start();
-
-    Storage::disk($container->connectionName())->put('hello.txt', 'ok');
-
-    expect('hello.txt')->toBeInStorage();
-    expect('missing.txt')->toNotBeInStorage();
-});
-
-it('uses minio public bucket policy + laravel visibility', function () {
-    $container = minio()
-        ->public()
-        ->asStorage('assets')
-        ->start();
-
-    expect(config('filesystems.disks.assets.visibility'))->toBe('public');
-});
-```
 
 ```php
 use function Eznix86\PestPluginTestContainers\garage;
@@ -239,9 +214,8 @@ it('uses garage storage with custom toml', function () {
 
 Capability notes:
 
-- MinIO `->public()` configures Laravel disk visibility and sets anonymous bucket policy.
 - Garage `->public()` configures Laravel disk visibility and enables bucket website mode (`garage bucket website --allow`).
-- Garage does not implement S3 ACL/policy endpoints, so it does not offer MinIO-equivalent anonymous S3 bucket policy behavior.
+- Garage does not implement S3 ACL/policy endpoints, so it does not offer anonymous S3 bucket policy behavior.
 
 Local public website testing for Garage (no DNS required):
 
@@ -258,7 +232,7 @@ curl -i -H 'Host: test' http://127.0.0.1:<mapped-3902>/path/to/file.jpg
 - `$container->expect('/tmp/file')->toExist()->toBeReadable()->toNotExist()`
 - `$container->expect('app started')->toBeInLogs()`
 
-Global storage expectations (useful with `minio()->asStorage()`):
+Global storage expectations (useful with `garage()->asStorage()`):
 
 - `expect('path/to/file')->toBeInStorage()`
 - `expect('path/to/file')->toNotBeInStorage()`
@@ -312,7 +286,7 @@ Specialized helper methods:
     ->passphrase(string $phrase)
     ->asSearch()
 
-// minio(), garage()
+// garage()
     ->credentials(string $accessKey, string $secretKey)
     ->public()
     ->private()

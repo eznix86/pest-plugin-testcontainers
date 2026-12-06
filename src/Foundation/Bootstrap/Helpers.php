@@ -7,7 +7,6 @@ namespace Eznix86\PestPluginTestContainers;
 use Eznix86\PestPluginTestContainers\Builders\GarageContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\MariaDbContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\MeilisearchContainerBuilder;
-use Eznix86\PestPluginTestContainers\Builders\MinioContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\MySqlContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\PostgresContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\RedisContainerBuilder;
@@ -61,13 +60,6 @@ function meilisearch(?string $version = null): MeilisearchContainerBuilder
     $image = resolveImage($version, 'getmeili/meilisearch', 'latest');
 
     return new MeilisearchContainerBuilder(resolveBaseContainerBuilder('meilisearch', $image));
-}
-
-function minio(?string $version = null): MinioContainerBuilder
-{
-    $image = resolveImage($version, 'minio/minio', 'latest');
-
-    return new MinioContainerBuilder(resolveBaseContainerBuilder('minio', $image));
 }
 
 function garage(?string $version = null): GarageContainerBuilder
