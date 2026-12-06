@@ -6,7 +6,7 @@ namespace Eznix86\PestPluginTestContainers\Concerns;
 
 trait HasS3Keys
 {
-    protected string $accessKey = 'minioadmin';
+    protected string $accessKey;
 
     protected ?string $secretKey = null;
 

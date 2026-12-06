@@ -6,7 +6,7 @@ use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 use Eznix86\PestPluginTestContainers\Tests\TestCase;
 use Random\RandomException;
 
-it('should map unique host ports for multiple nginx containers', function () {
+it('should map unique host ports for multiple nginx containers', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -14,7 +14,7 @@ it('should map unique host ports for multiple nginx containers', function () {
     $containers = [];
 
     for ($index = 0; $index < 3; $index++) {
-        $containers[] = $testCase->container('nginx:alpine')
+        $containers[] = $testCase->container('nginx:1.30.8-alpine')
             ->ports([80])
             ->start();
     }
@@ -43,7 +43,7 @@ it('should map unique host ports for multiple nginx containers', function () {
     }
 });
 
-it('should map a requested host port for nginx', function () {
+it('should map a requested host port for nginx', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -53,7 +53,7 @@ it('should map a requested host port for nginx', function () {
         $requestedPort = random_int(20000, 60000);
 
         try {
-            $container = $testCase->container('nginx:alpine')
+            $container = $testCase->container('nginx:1.30.8-alpine')
                 ->ports([80 => $requestedPort])
                 ->start();
 

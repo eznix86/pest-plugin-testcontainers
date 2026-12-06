@@ -1,13 +1,15 @@
 <?php
 
 declare(strict_types=1);
+use Eznix86\PestPluginTestContainers\Builders\MeilisearchContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\TypesenseContainerBuilder;
 
 use function Eznix86\PestPluginTestContainers\meilisearch;
 use function Eznix86\PestPluginTestContainers\typesense;
 
 dataset('searchServices', [
     'typesense' => [
-        fn () => typesense()->passphrase('typesense-key')->asSearch(),
+        fn (): TypesenseContainerBuilder => typesense()->passphrase('typesense-key')->asSearch(),
         8108,
         'typesense',
         'scout.typesense.api_key',
@@ -19,7 +21,7 @@ dataset('searchServices', [
         'TYPESENSE_API_KEY',
     ],
     'meilisearch' => [
-        fn () => meilisearch()->passphrase('meili-key')->asSearch(),
+        fn (): MeilisearchContainerBuilder => meilisearch()->passphrase('meili-key')->asSearch(),
         7700,
         'meilisearch',
         'scout.meilisearch.key',
@@ -32,7 +34,7 @@ dataset('searchServices', [
     ],
 ]);
 
-it('should inject search configuration for each service', function (callable $makeBuilder, int $containerPort, string $driver, string $configKeyPath, string $hostPath, string $portPath, callable $extraConfigAsserts, string $envPassphraseKey) {
+it('should inject search configuration for each service', function (callable $makeBuilder, int $containerPort, string $driver, string $configKeyPath, string $hostPath, string $portPath, callable $extraConfigAsserts, string $envPassphraseKey): void {
     $builder = $makeBuilder();
 
     $container = $builder->start();

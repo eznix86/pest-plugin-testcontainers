@@ -7,7 +7,7 @@ use Docker\API\Exception\ContainerInspectNotFoundException;
 use Eznix86\PestPluginTestContainers\Tests\TestCase;
 use Testcontainers\ContainerClient\DockerContainerClient;
 
-it('should start a container and run expectation helpers', function () {
+it('should start a container and run expectation helpers', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -37,16 +37,16 @@ it('should start a container and run expectation helpers', function () {
     $container->expect('hello-container')->toBeInLogs();
 });
 
-it('should reject mapped host ports with protocol suffixes', function () {
+it('should reject mapped host ports with protocol suffixes', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
-    expect(fn () => $testCase->container('nginx:alpine')
+    expect(fn () => $testCase->container('nginx:1.30.8-alpine')
         ->ports(['8080/udp' => '8080/udp']))
         ->toThrow(InvalidArgumentException::class, 'Host port must be an integer');
 });
 
-it('should mount a host file as a container volume', function () {
+it('should mount a host file as a container volume', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -74,7 +74,7 @@ it('should mount a host file as a container volume', function () {
     @unlink($fixturePath);
 });
 
-it('should return raw command output and raw logs when needed', function () {
+it('should return raw command output and raw logs when needed', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -95,7 +95,7 @@ it('should return raw command output and raw logs when needed', function () {
     expect($container->rawLogs())->toContain('raw-log-check');
 });
 
-it('should reuse the same named container instance', function () {
+it('should reuse the same named container instance', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -115,15 +115,15 @@ it('should reuse the same named container instance', function () {
     $firstContainer->stop();
 });
 
-it('should reject empty reuse names', function () {
+it('should reject empty reuse names', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
-    expect(fn () => $testCase->container('alpine:3.20')->reuse(''))
+    expect(fn () => $testCase->container('alpine:3.25.0')->reuse(''))
         ->toThrow(InvalidArgumentException::class, 'Reuse container name cannot be empty.');
 });
 
-it('should scope reusable containers per worker token when requested', function () {
+it('should scope reusable containers per worker token when requested', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -158,7 +158,7 @@ it('should scope reusable containers per worker token when requested', function 
     }
 });
 
-it('should reuse and restart named container when it exists but is stopped', function () {
+it('should reuse and restart named container when it exists but is stopped', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -190,7 +190,7 @@ it('should reuse and restart named container when it exists but is stopped', fun
     }
 });
 
-it('should recreate reusable container when named container disappeared', function () {
+it('should recreate reusable container when named container disappeared', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 

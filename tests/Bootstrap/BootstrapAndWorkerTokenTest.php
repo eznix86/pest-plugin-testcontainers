@@ -8,13 +8,13 @@ use function Eznix86\PestPluginTestContainers\registerPluginUses;
 use function Eznix86\PestPluginTestContainers\registerStorageExpectations;
 use function Eznix86\PestPluginTestContainers\resolveStorageDisk;
 
-it('should resolve worker token from TEST_TOKEN when numeric', function () {
+it('should resolve worker token from TEST_TOKEN when numeric', function (): void {
     withTemporaryEnvironment(['TEST_TOKEN' => '4'], function (): void {
         expect((new WorkerTokenResolver)->resolve())->toBe('4');
     });
 });
 
-it('should return null when TEST_TOKEN is missing or not numeric', function () {
+it('should return null when TEST_TOKEN is missing or not numeric', function (): void {
     withTemporaryEnvironment(['TEST_TOKEN' => null], function (): void {
         expect((new WorkerTokenResolver)->resolve())->toBeNull();
     });
@@ -24,7 +24,7 @@ it('should return null when TEST_TOKEN is missing or not numeric', function () {
     });
 });
 
-it('should register plugin/bootstrap helpers and resolve storage disk variants', function () {
+it('should register plugin/bootstrap helpers and resolve storage disk variants', function (): void {
     registerPluginUses();
     registerStorageExpectations();
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Eznix86\PestPluginTestContainers;
 
-use Docker\API\Model\ContainerSummary;
 use Testcontainers\ContainerClient\DockerContainerClient;
 use Throwable;
 
@@ -40,10 +39,6 @@ function registerManagedContainersShutdownCleanup(): void
             }
 
             foreach ($containers as $container) {
-                if (! $container instanceof ContainerSummary) {
-                    continue;
-                }
-
                 $id = $container->getId();
                 if (! is_string($id)) {
                     continue;

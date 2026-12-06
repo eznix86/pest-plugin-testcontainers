@@ -5,11 +5,10 @@ declare(strict_types=1);
 use Eznix86\PestPluginTestContainers\Builders\PostgresContainerBuilder;
 use Eznix86\PestPluginTestContainers\ConfigInjectors\QueueConfigInjector;
 use Eznix86\PestPluginTestContainers\Container\ContainerBuilder;
-use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 
 use function Eznix86\PestPluginTestContainers\postgres;
 
-it('should support specialized builder operation chaining without starting', function () {
+it('should support specialized builder operation chaining without starting', function (): void {
     $fixturePath = tempnam(sys_get_temp_dir(), 'testcontainers-specialized-');
 
     if (! is_string($fixturePath)) {
@@ -18,7 +17,7 @@ it('should support specialized builder operation chaining without starting', fun
 
     file_put_contents($fixturePath, 'specialized-builder');
 
-    $builder = postgres('16')
+    $builder = postgres('19.0')
         ->ports([5432])
         ->env(['TZ' => 'UTC'])
         ->labels(['suite' => 'heavy-coverage'])
@@ -37,11 +36,10 @@ it('should support specialized builder operation chaining without starting', fun
     @unlink($fixturePath);
 });
 
-it('should cover started container connection-name lifecycle and stop callback', function () {
-    /** @var StartedContainer $container */
+it('should cover started container connection-name lifecycle and stop callback', function (): void {
     $container = startIdleContainer($this);
 
-    expect(fn () => $container->resolvedConnectionName())
+    expect(fn (): string => $container->resolvedConnectionName())
         ->toThrow(RuntimeException::class, 'Connection name was not initialized on the started container.');
 
     $stops = 0;
@@ -61,8 +59,8 @@ it('should cover started container connection-name lifecycle and stop callback',
     expect($stops)->toBe(1);
 });
 
-it('should inject queue config with custom, redis and database driver variants', function () {
-    $nginx = $this->container('nginx:alpine')
+it('should inject queue config with custom, redis and database driver variants', function (): void {
+    $nginx = $this->container('nginx:1.30.8-alpine')
         ->ports([80 => '28080'])
         ->waitForPort(80)
         ->start();
@@ -74,7 +72,7 @@ it('should inject queue config with custom, redis and database driver variants',
         ->and(config('queue.connections.queue_custom.host'))->toBe($nginx->host())
         ->and(config('queue.connections.queue_custom.port'))->toBe(28080);
 
-    $redis = $this->container('redis:alpine')
+    $redis = $this->container('redis:8.12.1-alpine')
         ->ports([6379])
         ->waitForPort(6379)
         ->start();
@@ -100,8 +98,8 @@ it('should inject queue config with custom, redis and database driver variants',
         ->and(config("database.redis.{$databaseConnection}"))->toBeNull();
 });
 
-it('should let docker assign an available host port for exposed ports', function () {
-    $container = $this->container('nginx:alpine')
+it('should let docker assign an available host port for exposed ports', function (): void {
+    $container = $this->container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForPort(80)
         ->start();
@@ -111,8 +109,8 @@ it('should let docker assign an available host port for exposed ports', function
         ->toBeGreaterThan(0);
 });
 
-it('should accept https and insecure flags in waitForHttp builder configuration', function () {
-    $builder = $this->container('nginx:alpine')
+it('should accept https and insecure flags in waitForHttp builder configuration', function (): void {
+    $builder = $this->container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForHttp(path: '/', port: 80, https: true, allowInsecure: true, timeoutSeconds: 1);
 

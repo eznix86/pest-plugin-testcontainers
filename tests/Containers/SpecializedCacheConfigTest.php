@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Eznix86\PestPluginTestContainers\Builders\MariaDbContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\MySqlContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\PostgresContainerBuilder;
 
 use function Eznix86\PestPluginTestContainers\mariadb;
 use function Eznix86\PestPluginTestContainers\mysql;
@@ -9,24 +12,24 @@ use function Eznix86\PestPluginTestContainers\redis;
 
 dataset('databaseCacheServices', [
     'postgres' => [
-        fn () => postgres()
+        fn (): PostgresContainerBuilder => postgres()
             ->asCache()
             ->waitForCommand(['sh', '-lc', '/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']),
         'pgsql',
     ],
     'mysql' => [
-        fn () => mysql()
+        fn (): MySqlContainerBuilder => mysql()
             ->asCache()
             ->waitForCommand(['sh', '-lc', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent']),
         'mysql',
     ],
     'mariadb' => [
-        fn () => mariadb()->asCache(),
+        fn (): MariaDbContainerBuilder => mariadb()->asCache(),
         'mysql',
     ],
 ]);
 
-it('should inject database-backed cache configuration for each service', function (callable $makeBuilder, string $driver) {
+it('should inject database-backed cache configuration for each service', function (callable $makeBuilder, string $driver): void {
     $builder = $makeBuilder();
     $container = $builder->start();
     $connection = $container->connectionName();
@@ -37,7 +40,7 @@ it('should inject database-backed cache configuration for each service', functio
         ->and(config("database.connections.{$connection}.driver"))->toBe($driver);
 })->with('databaseCacheServices');
 
-it('should inject redis cache configuration', function () {
+it('should inject redis cache configuration', function (): void {
     $builder = redis()->asCache();
 
     $container = $builder->start();
@@ -52,7 +55,7 @@ it('should inject redis cache configuration', function () {
         ->and(config("database.redis.{$connection}.port"))->toBe($mappedPort);
 });
 
-it('should inject redis queue configuration', function () {
+it('should inject redis queue configuration', function (): void {
     $builder = redis()->asQueue();
 
     $container = $builder->start();

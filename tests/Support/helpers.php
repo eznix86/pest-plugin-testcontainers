@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 use Eznix86\PestPluginTestContainers\Tests\TestCase;
+use GuzzleHttp\Client;
 
 /**
  * @return list<string>
@@ -16,7 +17,7 @@ function idleContainerCommand(): array
 /**
  * @param  null|callable(object):void  $configure
  */
-function startIdleContainer(TestCase $testCase, string $image = 'alpine:3.20', ?callable $configure = null): StartedContainer
+function startIdleContainer(TestCase $testCase, string $image = 'alpine:3.25.0', ?callable $configure = null): StartedContainer
 {
     $builder = $testCase->container($image)
         ->command(idleContainerCommand());
@@ -104,4 +105,12 @@ function eventuallyTrimmedOutput(StartedContainer $container, array $command, in
         $lastExitCode === null ? 'unknown' : (string) $lastExitCode,
         $lastOutput,
     ));
+}
+
+function anonymousStatus(StartedContainer $container, string $path): int
+{
+    $response = new Client(['http_errors' => false])
+        ->get(sprintf('http://%s:%d/%s', $container->host(), $container->mappedPort(9000), $path));
+
+    return $response->getStatusCode();
 }

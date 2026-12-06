@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Eznix86\PestPluginTestContainers\Builders\MariaDbContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\MySqlContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\PostgresContainerBuilder;
 
 use function Eznix86\PestPluginTestContainers\mariadb;
 use function Eznix86\PestPluginTestContainers\mysql;
@@ -8,7 +11,7 @@ use function Eznix86\PestPluginTestContainers\postgres;
 
 dataset('databaseServices', [
     'postgres' => [
-        fn () => postgres()
+        fn (): PostgresContainerBuilder => postgres()
             ->credentials('app_user', 'secret-pass')
             ->asDatabase('app_test_db')
             ->waitForCommand(['sh', '-lc', '/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']),
@@ -21,7 +24,7 @@ dataset('databaseServices', [
         'POSTGRES_DB',
     ],
     'mysql' => [
-        fn () => mysql()
+        fn (): MySqlContainerBuilder => mysql()
             ->credentials('app_user', 'secret-pass')
             ->asDatabase('app_test_db')
             ->waitForCommand(['sh', '-lc', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent']),
@@ -34,7 +37,7 @@ dataset('databaseServices', [
         'MYSQL_DATABASE',
     ],
     'mariadb' => [
-        fn () => mariadb()
+        fn (): MariaDbContainerBuilder => mariadb()
             ->credentials('app_user', 'secret-pass')
             ->asDatabase('app_test_db')
             ->waitForCommand(['sh', '-lc', 'mariadb -uapp_user -psecret-pass -D app_test_db -N -e "SELECT 1" 2>/dev/null']),
@@ -48,7 +51,7 @@ dataset('databaseServices', [
     ],
 ]);
 
-it('should inject database configuration for each service', function (callable $makeBuilder, string $driver, int $containerPort, array $activeDatabaseCommand, bool $activeDatabaseUsesRetry, string $envUserKey, string $envPasswordKey, string $envDatabaseKey) {
+it('should inject database configuration for each service', function (callable $makeBuilder, string $driver, int $containerPort, array $activeDatabaseCommand, bool $activeDatabaseUsesRetry, string $envUserKey, string $envPasswordKey, string $envDatabaseKey): void {
     $builder = $makeBuilder();
 
     $container = $builder->start();
@@ -71,7 +74,7 @@ it('should inject database configuration for each service', function (callable $
         ->and(trimmedOutput($container, ['sh', '-lc', "printenv {$envDatabaseKey}"]))->toBe('app_test_db');
 })->with('databaseServices');
 
-it('should generate and use a random postgres database name by default', function () {
+it('should generate and use a random postgres database name by default', function (): void {
     $builder = postgres()->asDatabase();
     $databaseName = $builder->databaseName();
     $builder->waitForCommand(['sh', '-lc', '/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']);
@@ -87,7 +90,7 @@ it('should generate and use a random postgres database name by default', functio
         ->and(trimmedOutput($container, ['sh', '-lc', 'printenv POSTGRES_DB']))->toBe($databaseName);
 });
 
-it('should generate and use a random mysql database name by default', function () {
+it('should generate and use a random mysql database name by default', function (): void {
     $builder = mysql()->asDatabase();
     $databaseName = $builder->databaseName();
     $password = $builder->password();
@@ -105,7 +108,7 @@ it('should generate and use a random mysql database name by default', function (
         ->and(trimmedOutput($container, ['sh', '-lc', 'printenv MYSQL_DATABASE']))->toBe($databaseName);
 });
 
-it('should use reuse name as connection name, including per worker suffix', function () {
+it('should use reuse name as connection name, including per worker suffix', function (): void {
     withTemporaryEnvironment(['TEST_TOKEN' => '200'], function (): void {
         $builder = postgres()
             ->reuse('shared-postgres', perWorker: true)
@@ -123,15 +126,15 @@ it('should use reuse name as connection name, including per worker suffix', func
     });
 });
 
-it('should allow overriding the helper image while preserving builder configuration', function () {
-    $builder = postgres('15')
+it('should allow overriding the helper image while preserving builder configuration', function (): void {
+    $builder = postgres('18.7')
         ->asDatabase('image_override_db')
-        ->image('postgres:16')
+        ->image('postgres:19.0')
         ->waitForCommand(['sh', '-lc', '/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']);
 
     $container = $builder->start();
     $versionOutput = trimmedOutput($container, ['sh', '-lc', 'psql --version']);
 
-    expect($versionOutput)->toMatch('/\\b16\\./')
+    expect($versionOutput)->toMatch('/\\b19\\./')
         ->and(config("database.connections.{$container->connectionName()}.database"))->toBe('image_override_db');
 });

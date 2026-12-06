@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Storage;
 
 use function Eznix86\PestPluginTestContainers\garage;
-use function Eznix86\PestPluginTestContainers\minio;
+use function Eznix86\PestPluginTestContainers\rustfs;
 
-it('should inject minio storage configuration', function () {
-    $builder = minio()
+it('should inject rustfs storage configuration', function (): void {
+    $builder = rustfs()
         ->credentials('storage_user', 'storage_pass')
         ->asStorage();
 
@@ -18,47 +18,44 @@ it('should inject minio storage configuration', function () {
 
     expect(config('filesystems.default'))->toBe($disk)
         ->and(config("filesystems.disks.{$disk}.driver"))->toBe('s3')
-        ->and(config("filesystems.disks.{$disk}.key"))->toBe($builder->accessKey())
-        ->and(config("filesystems.disks.{$disk}.secret"))->toBe($builder->secretKey())
+        ->and(config("filesystems.disks.{$disk}.key"))->toBe('storage_user')
+        ->and(config("filesystems.disks.{$disk}.secret"))->toBe('storage_pass')
+        ->and(config("filesystems.disks.{$disk}.bucket"))->toBe('test')
         ->and(config("filesystems.disks.{$disk}.visibility"))->toBe('private')
         ->and(config("filesystems.disks.{$disk}.endpoint"))->toBe(sprintf('http://%s:%d', $container->host(), $mappedPort))
         ->and(config("filesystems.disks.{$disk}.use_path_style_endpoint"))->toBeTrue()
-        ->and(trimmedOutput($container, ['sh', '-lc', 'printenv MINIO_ROOT_USER']))->toBe($builder->accessKey())
-        ->and(trimmedOutput($container, ['sh', '-lc', 'printenv MINIO_ROOT_PASSWORD']))->toBe($builder->secretKey());
+        ->and(trimmedOutput($container, ['sh', '-lc', 'printenv RUSTFS_ACCESS_KEY']))->toBe('storage_user')
+        ->and(trimmedOutput($container, ['sh', '-lc', 'printenv RUSTFS_SECRET_KEY']))->toBe('storage_pass');
 });
 
-it('should apply public mode for minio disk and bucket visibility', function () {
-    $builder = minio()
-        ->credentials('storage_user', 'storage_pass')
+it('should apply public mode for rustfs disk visibility and anonymous reads', function (): void {
+    $container = rustfs()
         ->public()
-        ->asStorage();
-
-    $container = $builder->start();
+        ->asStorage()
+        ->start();
     $disk = $container->connectionName();
 
-    $anonymousPolicy = trimmedOutput($container, ['mc', 'anonymous', 'get', 'local/test']);
+    Storage::disk($disk)->put('public.txt', 'hello');
 
     expect(config("filesystems.disks.{$disk}.visibility"))->toBe('public')
-        ->and($anonymousPolicy)->toContain('Access permission for `local/test` is `download`');
+        ->and(anonymousStatus($container, 'test/public.txt'))->toBe(200);
 });
 
-it('should apply private mode for minio disk and bucket visibility', function () {
-    $builder = minio()
-        ->credentials('storage_user', 'storage_pass')
+it('should apply private mode for rustfs disk visibility and anonymous reads', function (): void {
+    $container = rustfs()
         ->public()
         ->private()
-        ->asStorage();
-
-    $container = $builder->start();
+        ->asStorage()
+        ->start();
     $disk = $container->connectionName();
 
-    $anonymousPolicy = trimmedOutput($container, ['mc', 'anonymous', 'get', 'local/test']);
+    Storage::disk($disk)->put('private.txt', 'hello');
 
     expect(config("filesystems.disks.{$disk}.visibility"))->toBe('private')
-        ->and($anonymousPolicy)->toContain('Access permission for `local/test` is `private`');
+        ->and(anonymousStatus($container, 'test/private.txt'))->toBe(403);
 });
 
-it('should inject garage storage configuration with normalized credentials', function () {
+it('should inject garage storage configuration with normalized credentials', function (): void {
     $builder = garage()
         ->credentials('garage-key', 'garage-secret')
         ->asStorage();
@@ -80,7 +77,7 @@ it('should inject garage storage configuration with normalized credentials', fun
         ->and($builder->secretKey())->toMatch('/^[a-f0-9]{64}$/');
 });
 
-it('should apply public mode for garage disk visibility and website exposure', function () {
+it('should apply public mode for garage disk visibility and website exposure', function (): void {
     $builder = garage()
         ->credentials('garage-key', 'garage-secret')
         ->public()
@@ -92,7 +89,7 @@ it('should apply public mode for garage disk visibility and website exposure', f
     expect(config("filesystems.disks.{$disk}.visibility"))->toBe('public');
 });
 
-it('should apply private mode for garage disk visibility and website exposure', function () {
+it('should apply private mode for garage disk visibility and website exposure', function (): void {
     $builder = garage()
         ->credentials('garage-key', 'garage-secret')
         ->public()
@@ -105,12 +102,12 @@ it('should apply private mode for garage disk visibility and website exposure', 
     expect(config("filesystems.disks.{$disk}.visibility"))->toBe('private');
 });
 
-it('should provide storage expectations', function () {
+it('should provide storage expectations', function (): void {
     config(['filesystems.default' => 'testcontainer']);
     Storage::fake('testcontainer');
 
     Storage::disk('testcontainer')->put('present.txt', 'ok');
 
-    expect('present.txt')->toBeInStorage();
-    expect('missing.txt')->toNotBeInStorage();
+    expect('present.txt')->toBeInStorage()
+        ->and('missing.txt')->toNotBeInStorage();
 });

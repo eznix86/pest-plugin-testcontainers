@@ -10,7 +10,8 @@ use PHPUnit\Framework\Assert;
 function registerStorageExpectations(): void
 {
     expect()->extend('toBeInStorage', function (?string $disk = null): object {
-        $path = (string) $this->value;
+        Assert::assertIsString($this->value);
+        $path = $this->value;
         $disk = resolveStorageDisk($disk);
 
         Assert::assertTrue(
@@ -22,7 +23,8 @@ function registerStorageExpectations(): void
     });
 
     expect()->extend('toNotBeInStorage', function (?string $disk = null): object {
-        $path = (string) $this->value;
+        Assert::assertIsString($this->value);
+        $path = $this->value;
         $disk = resolveStorageDisk($disk);
 
         Assert::assertFalse(
