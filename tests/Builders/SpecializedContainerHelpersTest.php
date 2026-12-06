@@ -32,12 +32,12 @@ it('should provide specialized container helper functions', function (): void {
 });
 
 it('should accept version tags in specialized helpers', function (): void {
-    expect(postgres('18'))->toBeInstanceOf(PostgresContainerBuilder::class)
-        ->and(mysql('8.4'))->toBeInstanceOf(MySqlContainerBuilder::class)
-        ->and(mariadb('11.8'))->toBeInstanceOf(MariaDbContainerBuilder::class)
-        ->and(redis('7-alpine'))->toBeInstanceOf(RedisContainerBuilder::class)
-        ->and(typesense('0.28.0'))->toBeInstanceOf(TypesenseContainerBuilder::class)
-        ->and(meilisearch('v1.12'))->toBeInstanceOf(MeilisearchContainerBuilder::class)
+    expect(postgres('19.0'))->toBeInstanceOf(PostgresContainerBuilder::class)
+        ->and(mysql('26.10.0'))->toBeInstanceOf(MySqlContainerBuilder::class)
+        ->and(mariadb('13.1.2'))->toBeInstanceOf(MariaDbContainerBuilder::class)
+        ->and(redis('8.12.1-alpine'))->toBeInstanceOf(RedisContainerBuilder::class)
+        ->and(typesense('30.2'))->toBeInstanceOf(TypesenseContainerBuilder::class)
+        ->and(meilisearch('v1.59.0'))->toBeInstanceOf(MeilisearchContainerBuilder::class)
         ->and(rustfs('1.0.7'))->toBeInstanceOf(RustfsContainerBuilder::class)
-        ->and(garage('v2.2.0'))->toBeInstanceOf(GarageContainerBuilder::class);
+        ->and(garage('v2.6.0'))->toBeInstanceOf(GarageContainerBuilder::class);
 });

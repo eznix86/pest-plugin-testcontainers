@@ -17,7 +17,7 @@ it('should support specialized builder operation chaining without starting', fun
 
     file_put_contents($fixturePath, 'specialized-builder');
 
-    $builder = postgres('16')
+    $builder = postgres('19.0')
         ->ports([5432])
         ->env(['TZ' => 'UTC'])
         ->labels(['suite' => 'heavy-coverage'])
@@ -60,7 +60,7 @@ it('should cover started container connection-name lifecycle and stop callback',
 });
 
 it('should inject queue config with custom, redis and database driver variants', function (): void {
-    $nginx = $this->container('nginx:alpine')
+    $nginx = $this->container('nginx:1.30.8-alpine')
         ->ports([80 => '28080'])
         ->waitForPort(80)
         ->start();
@@ -72,7 +72,7 @@ it('should inject queue config with custom, redis and database driver variants',
         ->and(config('queue.connections.queue_custom.host'))->toBe($nginx->host())
         ->and(config('queue.connections.queue_custom.port'))->toBe(28080);
 
-    $redis = $this->container('redis:alpine')
+    $redis = $this->container('redis:8.12.1-alpine')
         ->ports([6379])
         ->waitForPort(6379)
         ->start();
@@ -99,7 +99,7 @@ it('should inject queue config with custom, redis and database driver variants',
 });
 
 it('should let docker assign an available host port for exposed ports', function (): void {
-    $container = $this->container('nginx:alpine')
+    $container = $this->container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForPort(80)
         ->start();
@@ -110,7 +110,7 @@ it('should let docker assign an available host port for exposed ports', function
 });
 
 it('should accept https and insecure flags in waitForHttp builder configuration', function (): void {
-    $builder = $this->container('nginx:alpine')
+    $builder = $this->container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForHttp(path: '/', port: 80, https: true, allowInsecure: true, timeoutSeconds: 1);
 

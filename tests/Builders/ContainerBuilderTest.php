@@ -41,7 +41,7 @@ it('should reject mapped host ports with protocol suffixes', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
-    expect(fn () => $testCase->container('nginx:alpine')
+    expect(fn () => $testCase->container('nginx:1.30.8-alpine')
         ->ports(['8080/udp' => '8080/udp']))
         ->toThrow(InvalidArgumentException::class, 'Host port must be an integer');
 });
@@ -119,7 +119,7 @@ it('should reject empty reuse names', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
-    expect(fn () => $testCase->container('alpine:3.20')->reuse(''))
+    expect(fn () => $testCase->container('alpine:3.25.0')->reuse(''))
         ->toThrow(InvalidArgumentException::class, 'Reuse container name cannot be empty.');
 });
 

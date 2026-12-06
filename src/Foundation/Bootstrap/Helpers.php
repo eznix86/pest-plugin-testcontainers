@@ -23,42 +23,42 @@ function container(string $image): ContainerBuilder
 
 function postgres(?string $version = null): PostgresContainerBuilder
 {
-    $image = resolveImage($version, 'postgres', 'latest');
+    $image = resolveImage($version, 'postgres', '19.0');
 
     return new PostgresContainerBuilder(resolveBaseContainerBuilder('postgres', $image));
 }
 
 function mysql(?string $version = null): MySqlContainerBuilder
 {
-    $image = resolveImage($version, 'mysql', 'latest');
+    $image = resolveImage($version, 'mysql', '26.10.0');
 
     return new MySqlContainerBuilder(resolveBaseContainerBuilder('mysql', $image));
 }
 
 function mariadb(?string $version = null): MariaDbContainerBuilder
 {
-    $image = resolveImage($version, 'mariadb', 'latest');
+    $image = resolveImage($version, 'mariadb', '13.1.2');
 
     return new MariaDbContainerBuilder(resolveBaseContainerBuilder('mariadb', $image));
 }
 
 function redis(?string $version = null): RedisContainerBuilder
 {
-    $image = resolveImage($version, 'redis', 'alpine');
+    $image = resolveImage($version, 'redis', '8.12.1-alpine');
 
     return new RedisContainerBuilder(resolveBaseContainerBuilder('redis', $image));
 }
 
 function typesense(?string $version = null): TypesenseContainerBuilder
 {
-    $image = resolveImage($version, 'typesense/typesense', '28.0');
+    $image = resolveImage($version, 'typesense/typesense', '30.2');
 
     return new TypesenseContainerBuilder(resolveBaseContainerBuilder('typesense', $image));
 }
 
 function meilisearch(?string $version = null): MeilisearchContainerBuilder
 {
-    $image = resolveImage($version, 'getmeili/meilisearch', 'latest');
+    $image = resolveImage($version, 'getmeili/meilisearch', 'v1.59.0');
 
     return new MeilisearchContainerBuilder(resolveBaseContainerBuilder('meilisearch', $image));
 }
@@ -72,7 +72,7 @@ function rustfs(?string $version = null): RustfsContainerBuilder
 
 function garage(?string $version = null): GarageContainerBuilder
 {
-    $image = resolveImage($version, 'dxflrs/garage', 'v2.2.0');
+    $image = resolveImage($version, 'dxflrs/garage', 'v2.6.0');
 
     return new GarageContainerBuilder(resolveBaseContainerBuilder('garage', $image));
 }

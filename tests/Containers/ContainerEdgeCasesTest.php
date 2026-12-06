@@ -154,7 +154,7 @@ it('should wrap container start failures for invalid images', function (): void 
 
 it('should expose configured reuse names with and without worker tokens', function (): void {
     $builder = new ContainerBuilder(
-        'alpine:3.20',
+        'alpine:3.25.0',
         fn ($container) => $container,
         function (string $message): never {
             throw new RuntimeException($message);

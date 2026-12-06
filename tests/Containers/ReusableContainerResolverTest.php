@@ -24,7 +24,7 @@ it('should resolve, restart, and wait for named reusable containers', function (
     $resolver = new ReusableContainerResolver;
     $reuseName = 'resolver-heavy-'.str_replace('.', '-', uniqid('', true));
 
-    $container = $this->container('alpine:3.20')
+    $container = $this->container('alpine:3.25.0')
         ->reuse($reuseName)
         ->command(idleContainerCommand())
         ->start();

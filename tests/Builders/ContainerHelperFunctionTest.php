@@ -7,7 +7,7 @@ use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 use function Eznix86\PestPluginTestContainers\container;
 
 it('should provide a namespaced container helper function', function (): void {
-    $startedContainer = container('alpine:3.20')
+    $startedContainer = container('alpine:3.25.0')
         ->command(idleContainerCommand())
         ->waitForCommand(['sh', '-lc', 'test -d /bin'])
         ->start();

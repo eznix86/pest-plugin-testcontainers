@@ -127,14 +127,14 @@ it('should use reuse name as connection name, including per worker suffix', func
 });
 
 it('should allow overriding the helper image while preserving builder configuration', function (): void {
-    $builder = postgres('15')
+    $builder = postgres('18.7')
         ->asDatabase('image_override_db')
-        ->image('postgres:16')
+        ->image('postgres:19.0')
         ->waitForCommand(['sh', '-lc', '/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']);
 
     $container = $builder->start();
     $versionOutput = trimmedOutput($container, ['sh', '-lc', 'psql --version']);
 
-    expect($versionOutput)->toMatch('/\\b16\\./')
+    expect($versionOutput)->toMatch('/\\b19\\./')
         ->and(config("database.connections.{$container->connectionName()}.database"))->toBe('image_override_db');
 });

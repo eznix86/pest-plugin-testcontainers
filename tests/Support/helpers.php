@@ -17,7 +17,7 @@ function idleContainerCommand(): array
 /**
  * @param  null|callable(object):void  $configure
  */
-function startIdleContainer(TestCase $testCase, string $image = 'alpine:3.20', ?callable $configure = null): StartedContainer
+function startIdleContainer(TestCase $testCase, string $image = 'alpine:3.25.0', ?callable $configure = null): StartedContainer
 {
     $builder = $testCase->container($image)
         ->command(idleContainerCommand());

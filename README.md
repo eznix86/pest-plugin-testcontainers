@@ -79,7 +79,7 @@ abstract class TestCase extends BaseTestCase
 
 ```php
 it('starts nginx and exposes a mapped port', function () {
-    $container = $this->container('nginx:alpine')
+    $container = $this->container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForHttp(path: '/', port: 80)
         ->start();
@@ -101,7 +101,7 @@ Function-style example:
 use function Eznix86\PestPluginTestContainers\container;
 
 it('starts nginx with the helper function', function () {
-    $container = container('nginx:alpine')
+    $container = container('nginx:1.30.8-alpine')
         ->ports([80])
         ->waitForHttp(path: '/', port: 80)
         ->start();
@@ -139,7 +139,7 @@ You can read that name from `$container->connectionName()` after `start()`.
 use function Eznix86\PestPluginTestContainers\postgres;
 
 it('uses postgres as laravel database', function () {
-    $builder = postgres('16')
+    $builder = postgres('19.0')
         ->credentials('app_user', 'secret-pass')
         ->asDatabase(); // random database name by default
 
@@ -239,7 +239,7 @@ it('signs rustfs download and upload urls', function () {
 use function Eznix86\PestPluginTestContainers\garage;
 
 it('uses garage storage with custom toml', function () {
-    $container = garage('v2.2.0')
+    $container = garage('v2.6.0')
         ->withTomlConfig('/absolute/path/to/garage.toml')
         ->public()
         ->asStorage('garage-assets')
@@ -385,7 +385,7 @@ docker run --rm \
 Equivalent test setup:
 
 ```php
-$container = $this->container('nginx:alpine')
+$container = $this->container('nginx:1.30.8-alpine')
     ->ports([80 => 8080])
     ->volume(base_path('tests/Fixtures/nginx/index.html'), '/usr/share/nginx/html/index.html')
     ->healthcheck(['sh', '-lc', 'test -f /usr/share/nginx/html/index.html'])

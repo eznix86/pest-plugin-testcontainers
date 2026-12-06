@@ -7,7 +7,7 @@ use function Eznix86\PestPluginTestContainers\container;
 $helperDiscoveryPhaseMessage = null;
 
 try {
-    container('alpine:3.20');
+    container('alpine:3.25.0');
 } catch (Throwable $throwable) {
     $helperDiscoveryPhaseMessage = $throwable->getMessage();
 }
