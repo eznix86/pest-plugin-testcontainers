@@ -6,6 +6,7 @@ namespace Eznix86\PestPluginTestContainers\Container;
 
 use Closure;
 use Docker\API\Endpoint\ContainerInspect;
+use Docker\API\Exception\ExecInspectNotFoundException;
 use Docker\API\Model\ExecIdJsonGetResponse200;
 use RuntimeException;
 use Testcontainers\Container\StartedGenericContainer as UnpatchedGenericContainer;
@@ -18,6 +19,10 @@ final class StartedContainer
     private const int MAPPED_PORT_RETRY_BASE_DELAY_MICROSECONDS = 500_000;
 
     private const int MAPPED_PORT_RETRY_MAX_DELAY_MICROSECONDS = 5_000_000;
+
+    private const int EXEC_INSPECT_MAX_ATTEMPTS = 5;
+
+    private const int EXEC_INSPECT_RETRY_DELAY_MICROSECONDS = 100_000;
 
     private const string DOCKER_INSPECT_RACE_ERROR = 'foreach() argument must be of type array|object, null given';
 
@@ -288,7 +293,7 @@ final class StartedContainer
         $execId = $this->container->getLastExecId();
 
         $execInspect = $execId !== null
-            ? $this->container->getClient()->execInspect($execId)
+            ? $this->inspectExec($execId)
             : null;
 
         $exitCode = $execInspect instanceof ExecIdJsonGetResponse200
@@ -298,6 +303,19 @@ final class StartedContainer
         throw_unless(is_int($exitCode), RuntimeException::class, 'Unable to determine exit code for container exec command.');
 
         return new ExecResult($command, $output, $exitCode);
+    }
+
+    private function inspectExec(string $execId): mixed
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $this->container->getClient()->execInspect($execId);
+            } catch (ExecInspectNotFoundException $exception) {
+                throw_if($attempt >= self::EXEC_INSPECT_MAX_ATTEMPTS, $exception);
+
+                usleep(self::EXEC_INSPECT_RETRY_DELAY_MICROSECONDS);
+            }
+        }
     }
 
     /**
