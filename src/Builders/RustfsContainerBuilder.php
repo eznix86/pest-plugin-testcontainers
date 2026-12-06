@@ -20,6 +20,10 @@ final class RustfsContainerBuilder extends SpecializedContainerBuilder
 
     private const int CONSOLE_PORT = 9001;
 
+    private const int STORAGE_READY_TIMEOUT_SECONDS = 60;
+
+    private const int STORAGE_READY_RETRY_MICROSECONDS = 500_000;
+
     public function __construct(ContainerBuilder $builder)
     {
         parent::__construct($builder, 'rustfs');
@@ -84,7 +88,17 @@ final class RustfsContainerBuilder extends SpecializedContainerBuilder
             [sprintf('http://127.0.0.1:%d/%s', self::DEFAULT_PORT, $path)],
         );
 
-        $result = $container->exec($command);
+        $deadline = microtime(true) + self::STORAGE_READY_TIMEOUT_SECONDS;
+
+        do {
+            $result = $container->exec($command);
+
+            if ($result->successful() || ! str_contains($result->output, '503')) {
+                break;
+            }
+
+            usleep(self::STORAGE_READY_RETRY_MICROSECONDS);
+        } while (microtime(true) < $deadline);
 
         if ($result->successful()) {
             return;
