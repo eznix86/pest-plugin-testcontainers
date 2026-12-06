@@ -39,7 +39,8 @@
         "rector/rector": "^2.9.3"
     },
     "conflict": {
-        "guzzlehttp/promises": "<2.0.3"
+        "guzzlehttp/promises": "<2.0.3",
+        "paragonie/random_compat": "<9.99"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
