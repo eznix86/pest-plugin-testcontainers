@@ -2,10 +2,20 @@
 
 declare(strict_types=1);
 
+use Docker\API\Exception\ExecInspectNotFoundException;
+use Docker\API\Model\ContainersIdExecPostBody;
+use Docker\API\Model\ErrorResponse;
+use Docker\API\Model\ExecIdJsonGetResponse200;
+use Docker\API\Model\IdResponse;
+use Docker\API\Runtime\Client\Endpoint;
 use Docker\Docker;
 use Eznix86\PestPluginTestContainers\Container\ContainerBuilder;
+use Eznix86\PestPluginTestContainers\Container\ExecResult;
 use Eznix86\PestPluginTestContainers\Container\StartedContainer;
+use Eznix86\PestPluginTestContainers\Container\StartedGenericContainer;
 use Eznix86\PestPluginTestContainers\Container\WaitForPort;
+use GuzzleHttp\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
 use Testcontainers\Container\StartedTestContainer;
 use Testcontainers\Container\StoppedTestContainer;
 use Testcontainers\ContainerClient\DockerContainerClient;
@@ -196,4 +206,48 @@ it('should support ipv6 host formatting while waiting for a port', function (): 
     fclose($server);
 
     expect($container->calls)->toBeGreaterThanOrEqual(1);
+});
+
+final class FlakyExecInspectDocker extends Docker
+{
+    public int $inspectCalls = 0;
+
+    public function __construct(private readonly int $notFoundBeforeSuccess) {}
+
+    public function containerExec(string $id, ?ContainersIdExecPostBody $requestBody = null, string $fetch = self::FETCH_OBJECT)
+    {
+        return (new IdResponse)->setId('exec-1');
+    }
+
+    public function executeRawEndpoint(Endpoint $endpoint): ResponseInterface
+    {
+        return new Response(200, [], 'out');
+    }
+
+    public function execInspect(string $id, string $fetch = self::FETCH_OBJECT)
+    {
+        $this->inspectCalls++;
+
+        if ($this->inspectCalls <= $this->notFoundBeforeSuccess) {
+            throw new ExecInspectNotFoundException(new ErrorResponse, new Response(404));
+        }
+
+        return (new ExecIdJsonGetResponse200)->setExitCode(0);
+    }
+}
+
+it('retries exec inspect while docker reports the exec as not found', function (): void {
+    $docker = new FlakyExecInspectDocker(notFoundBeforeSuccess: 2);
+
+    $result = new StartedContainer(new StartedGenericContainer('abc', $docker))->exec(['true']);
+
+    expect($result->exitCode)->toBe(0)
+        ->and($docker->inspectCalls)->toBe(3);
+});
+
+it('gives up when exec inspect keeps reporting the exec as not found', function (): void {
+    $docker = new FlakyExecInspectDocker(notFoundBeforeSuccess: 100);
+
+    expect(fn (): ExecResult => new StartedContainer(new StartedGenericContainer('abc', $docker))->exec(['true']))
+        ->toThrow(ExecInspectNotFoundException::class);
 });
