@@ -32,6 +32,8 @@
         }
     },
     "require-dev": {
+        "guzzlehttp/guzzle": "^8.6",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "orchestra/testbench": "^11.0",
         "pestphp/pest-dev-tools": "^5.0.0",
         "pestphp/pest-plugin-rector": "^5.0.7",

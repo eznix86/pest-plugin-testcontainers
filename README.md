@@ -5,7 +5,7 @@
 ## Why use this plugin?
 
 - Test your own containers to ensure it runs smoothly with the expected behavior.
-- Spin up services (Postgres, Redis, Meilisearch, Garage, and more) in tests with minimal setup.
+- Spin up services (Postgres, Redis, Meilisearch, RustFS, Garage, and more) in tests with minimal setup.
 - Integrates with Laravel (`database`, `cache`, `scout`, `storage`) in one fluent chain.
 
 ## Table of Contents
@@ -122,6 +122,7 @@ Specialized helpers are available for common Laravel services:
 - `redis(?string $version = null)`
 - `typesense(?string $version = null)`
 - `meilisearch(?string $version = null)`
+- `rustfs(?string $version = null)`
 - `garage(?string $version = null)`
 
 All specialized builders also support:
@@ -189,7 +190,8 @@ it('uses typesense as laravel scout driver', function () {
 
 ### Storage (`asStorage`)
 
-Use `garage()->asStorage()` to inject an S3 disk and set it as default.
+Use `rustfs()->asStorage()` or `garage()->asStorage()` to inject an S3 disk and set it as default.
+The S3 disk needs `league/flysystem-aws-s3-v3` in your project.
 
 Storage builders support access mode helpers:
 
@@ -197,6 +199,41 @@ Storage builders support access mode helpers:
 - `->public()`
 
 `asStorage()` always propagates this mode to Laravel disk visibility (`filesystems.disks.<disk>.visibility`).
+
+```php
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use function Eznix86\PestPluginTestContainers\rustfs;
+
+it('uses rustfs as laravel storage', function () {
+    $container = rustfs()->credentials('storage_user', 'storage_pass')->asStorage()->start();
+
+    Storage::disk($container->connectionName())->put('hello.txt', 'ok');
+
+    expect('hello.txt')->toBeInStorage();
+    expect('missing.txt')->toNotBeInStorage();
+});
+
+it('uses rustfs public bucket policy + laravel visibility', function () {
+    $container = rustfs()
+        ->public()
+        ->asStorage('assets')
+        ->start();
+
+    expect(config('filesystems.disks.assets.visibility'))->toBe('public');
+});
+
+it('signs rustfs download and upload urls', function () {
+    rustfs()->asStorage()->start();
+
+    Storage::put('report.txt', 'ok');
+    expect(Http::get(Storage::temporaryUrl('report.txt', now()->addMinutes(5)))->body())->toBe('ok');
+
+    ['url' => $url, 'headers' => $headers] = Storage::temporaryUploadUrl('upload.txt', now()->addMinutes(5));
+    Http::withHeaders($headers)->withBody('uploaded')->put($url);
+    expect('upload.txt')->toBeInStorage();
+});
+```
 
 ```php
 use function Eznix86\PestPluginTestContainers\garage;
@@ -214,6 +251,8 @@ it('uses garage storage with custom toml', function () {
 
 Capability notes:
 
+- RustFS `->public()` configures Laravel disk visibility and sets an anonymous read (`s3:GetObject`) bucket policy. `->private()` removes the bucket policy.
+- RustFS `temporaryUrl()` and `temporaryUploadUrl()` work from the host, because the disk endpoint is the mapped host port.
 - Garage `->public()` configures Laravel disk visibility and enables bucket website mode (`garage bucket website --allow`).
 - Garage does not implement S3 ACL/policy endpoints, so it does not offer anonymous S3 bucket policy behavior.
 
@@ -232,7 +271,7 @@ curl -i -H 'Host: test' http://127.0.0.1:<mapped-3902>/path/to/file.jpg
 - `$container->expect('/tmp/file')->toExist()->toBeReadable()->toNotExist()`
 - `$container->expect('app started')->toBeInLogs()`
 
-Global storage expectations (useful with `garage()->asStorage()`):
+Global storage expectations (useful with `rustfs()->asStorage()`):
 
 - `expect('path/to/file')->toBeInStorage()`
 - `expect('path/to/file')->toNotBeInStorage()`
@@ -286,7 +325,7 @@ Specialized helper methods:
     ->passphrase(string $phrase)
     ->asSearch()
 
-// garage()
+// rustfs(), garage()
     ->credentials(string $accessKey, string $secretKey)
     ->public()
     ->private()

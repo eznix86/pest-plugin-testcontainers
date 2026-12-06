@@ -10,6 +10,7 @@ use Eznix86\PestPluginTestContainers\Builders\MeilisearchContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\MySqlContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\PostgresContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\RedisContainerBuilder;
+use Eznix86\PestPluginTestContainers\Builders\RustfsContainerBuilder;
 use Eznix86\PestPluginTestContainers\Builders\TypesenseContainerBuilder;
 use Eznix86\PestPluginTestContainers\Container\ContainerBuilder;
 use Pest\PendingCalls\TestCall;
@@ -60,6 +61,13 @@ function meilisearch(?string $version = null): MeilisearchContainerBuilder
     $image = resolveImage($version, 'getmeili/meilisearch', 'latest');
 
     return new MeilisearchContainerBuilder(resolveBaseContainerBuilder('meilisearch', $image));
+}
+
+function rustfs(?string $version = null): RustfsContainerBuilder
+{
+    $image = resolveImage($version, 'rustfs/rustfs', '1.0.7');
+
+    return new RustfsContainerBuilder(resolveBaseContainerBuilder('rustfs', $image));
 }
 
 function garage(?string $version = null): GarageContainerBuilder
