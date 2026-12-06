@@ -57,7 +57,7 @@ final readonly class ContainerBuilder
         callable $registerContainer,
         callable $skipTest,
     ) {
-        $this->container = (new GenericContainer($image))
+        $this->container = new GenericContainer($image)
             ->withLabels([
                 self::MANAGED_BY_LABEL_KEY => self::MANAGED_BY_LABEL_VALUE,
             ]);
@@ -224,11 +224,11 @@ final readonly class ContainerBuilder
         int $readTimeoutMilliseconds = 1000,
         array $headers = [],
     ): self {
-        $wait = (new WaitForHttp(
+        $wait = new WaitForHttp(
             $port,
             $timeoutSeconds * 1000,
             $pollIntervalMilliseconds,
-        ))
+        )
             ->withMethod($method)
             ->withPath($path)
             ->withExpectedStatusCode($expectedStatusCode)

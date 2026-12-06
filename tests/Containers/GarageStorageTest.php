@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use function Eznix86\PestPluginTestContainers\garage;
 
-it('should allow mounting a custom garage toml config', function () {
+it('should allow mounting a custom garage toml config', function (): void {
     $path = tempnam(sys_get_temp_dir(), 'garage-test-');
     expect($path)->not->toBeFalse();
 

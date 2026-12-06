@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Docker\Docker;
 use Eznix86\PestPluginTestContainers\Container\ContainerBuilder;
+use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 use Eznix86\PestPluginTestContainers\Container\WaitForPort;
 use Testcontainers\Container\StartedTestContainer;
 use Testcontainers\Container\StoppedTestContainer;
@@ -112,7 +113,7 @@ final class ManualStartedTestContainer implements StartedTestContainer
     }
 }
 
-it('should tolerate transient docker inspect race errors while waiting for a port', function () {
+it('should tolerate transient docker inspect race errors while waiting for a port', function (): void {
     $server = stream_socket_server('tcp://127.0.0.1:0', $errorCode, $errorMessage);
     expect($server)->not->toBeFalse();
 
@@ -120,25 +121,25 @@ it('should tolerate transient docker inspect race errors while waiting for a por
 
     $container = new ManualStartedTestContainer('127.0.0.1', $openPort, transientFailures: 2);
 
-    (new WaitForPort(port: 8080, timeout: 600, pollInterval: 10))->wait($container);
+    new WaitForPort(port: 8080, timeout: 600, pollInterval: 10)->wait($container);
 
     expect($container->calls)->toBeGreaterThan(2);
 
     fclose($server);
 });
 
-it('should rethrow non-transient throwables while waiting for a port', function () {
+it('should rethrow non-transient throwables while waiting for a port', function (): void {
     $container = new ManualStartedTestContainer(
         '127.0.0.1',
         65535,
         fatal: new Exception('fatal wait failure')
     );
 
-    expect(fn () => (new WaitForPort(port: 80, timeout: 100, pollInterval: 10))->wait($container))
+    expect(fn () => new WaitForPort(port: 80, timeout: 100, pollInterval: 10)->wait($container))
         ->toThrow(Exception::class, 'fatal wait failure');
 });
 
-it('should wrap container start failures for invalid images', function () {
+it('should wrap container start failures for invalid images', function (): void {
     $builder = new ContainerBuilder(
         'nonexistent-image-for-coverage:latest',
         fn ($container) => $container,
@@ -147,11 +148,11 @@ it('should wrap container start failures for invalid images', function () {
         },
     );
 
-    expect(fn () => $builder->start())
+    expect(fn (): StartedContainer => $builder->start())
         ->toThrow(RuntimeException::class, 'Container startup issue:');
 });
 
-it('should expose configured reuse names with and without worker tokens', function () {
+it('should expose configured reuse names with and without worker tokens', function (): void {
     $builder = new ContainerBuilder(
         'alpine:3.20',
         fn ($container) => $container,
@@ -171,7 +172,7 @@ it('should expose configured reuse names with and without worker tokens', functi
     });
 });
 
-it('should swallow stop failures during teardown when containers are externally deleted', function () {
+it('should swallow stop failures during teardown when containers are externally deleted', function (): void {
     $container = startIdleContainer($this);
 
     $containerId = $container->raw()->getId();
@@ -180,7 +181,7 @@ it('should swallow stop failures during teardown when containers are externally 
     expect(true)->toBeTrue();
 });
 
-it('should support ipv6 host formatting while waiting for a port', function () {
+it('should support ipv6 host formatting while waiting for a port', function (): void {
     $server = @stream_socket_server('tcp://[::1]:0', $errorCode, $errorMessage);
 
     if ($server === false) {
@@ -190,7 +191,7 @@ it('should support ipv6 host formatting while waiting for a port', function () {
     $openPort = portFromSocketAddress((string) stream_socket_get_name($server, false));
     $container = new ManualStartedTestContainer('::1', $openPort);
 
-    (new WaitForPort(port: 8080, timeout: 400, pollInterval: 10))->wait($container);
+    new WaitForPort(port: 8080, timeout: 400, pollInterval: 10)->wait($container);
 
     fclose($server);
 

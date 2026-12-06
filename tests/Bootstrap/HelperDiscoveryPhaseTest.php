@@ -12,6 +12,6 @@ try {
     $helperDiscoveryPhaseMessage = $throwable->getMessage();
 }
 
-it('should report a meaningful error when helper is called during discovery phase', function () use (&$helperDiscoveryPhaseMessage) {
+it('should report a meaningful error when helper is called during discovery phase', function () use (&$helperDiscoveryPhaseMessage): void {
     expect($helperDiscoveryPhaseMessage)->toBeString();
 });

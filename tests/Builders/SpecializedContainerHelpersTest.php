@@ -20,7 +20,7 @@ use function Eznix86\PestPluginTestContainers\postgres;
 use function Eznix86\PestPluginTestContainers\redis;
 use function Eznix86\PestPluginTestContainers\typesense;
 
-it('should provide specialized container helper functions', function () {
+it('should provide specialized container helper functions', function (): void {
     expect(postgres())->toBeInstanceOf(PostgresContainerBuilder::class)
         ->and(mysql())->toBeInstanceOf(MySqlContainerBuilder::class)
         ->and(mariadb())->toBeInstanceOf(MariaDbContainerBuilder::class)
@@ -31,7 +31,7 @@ it('should provide specialized container helper functions', function () {
         ->and(garage())->toBeInstanceOf(GarageContainerBuilder::class);
 });
 
-it('should accept version tags in specialized helpers', function () {
+it('should accept version tags in specialized helpers', function (): void {
     expect(postgres('18'))->toBeInstanceOf(PostgresContainerBuilder::class)
         ->and(mysql('8.4'))->toBeInstanceOf(MySqlContainerBuilder::class)
         ->and(mariadb('11.8'))->toBeInstanceOf(MariaDbContainerBuilder::class)

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Eznix86\PestPluginTestContainers\Container\StartedContainer;
 use Eznix86\PestPluginTestContainers\Tests\TestCase;
 
-it('should wait for command success before continuing', function () {
+it('should wait for command success before continuing', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -20,7 +20,7 @@ it('should wait for command success before continuing', function () {
         ->toContain('ready');
 });
 
-it('should wait for log output before continuing', function () {
+it('should wait for log output before continuing', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -32,7 +32,7 @@ it('should wait for log output before continuing', function () {
     $container->expect('plugin-ready')->toBeInLogs();
 });
 
-it('should wait for mapped port before continuing', function () {
+it('should wait for mapped port before continuing', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 
@@ -45,7 +45,7 @@ it('should wait for mapped port before continuing', function () {
         ->and($container->getGeneratedPortFor(80))->toBeInt();
 });
 
-it('should wait for http endpoint before continuing', function () {
+it('should wait for http endpoint before continuing', function (): void {
     /** @var TestCase $testCase */
     $testCase = $this;
 

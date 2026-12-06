@@ -114,6 +114,6 @@ final class ReusableContainerResolver
             return null;
         }
 
-        return (new StartedContainer(new StartedGenericContainer($containerId, $docker)))->skipAutoCleanup();
+        return new StartedContainer(new StartedGenericContainer($containerId, $docker))->skipAutoCleanup();
     }
 }

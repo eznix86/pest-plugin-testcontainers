@@ -11,10 +11,10 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "illuminate/testing": "^13.0",
-        "pestphp/pest": "^4.3.1",
-        "pestphp/pest-plugin": "^4.0.0",
+        "pestphp/pest": "^5.3.7",
+        "pestphp/pest-plugin": "^5.0.0",
         "testcontainers/testcontainers": "^1.0.4",
         "beluga-php/docker-php": "^1.45.6"
     },
@@ -33,7 +33,9 @@
     },
     "require-dev": {
         "orchestra/testbench": "^11.0",
-        "pestphp/pest-dev-tools": "^4.0.0"
+        "pestphp/pest-dev-tools": "^5.0.0",
+        "pestphp/pest-plugin-rector": "^5.0.7",
+        "rector/rector": "^2.9.3"
     },
     "conflict": {
         "guzzlehttp/promises": "<2.0.3"

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Eznix86\PestPluginTestContainers\Container\Reuse\ReusableContainerResolver;
 use Testcontainers\ContainerClient\DockerContainerClient;
 
-it('should detect wrapped conflict errors by traversing previous exceptions', function () {
+it('should detect wrapped conflict errors by traversing previous exceptions', function (): void {
     $resolver = new ReusableContainerResolver;
     $previous = new RuntimeException('Conflict: container name is already in use by container "abc123"');
     $exception = new RuntimeException('Container start failed', previous: $previous);
@@ -13,14 +13,14 @@ it('should detect wrapped conflict errors by traversing previous exceptions', fu
     expect($resolver->isNameConflict($exception))->toBeTrue();
 });
 
-it('should not classify unrelated errors as name conflicts', function () {
+it('should not classify unrelated errors as name conflicts', function (): void {
     $resolver = new ReusableContainerResolver;
     $exception = new RuntimeException('Bad parameter: failed to parse port bindings');
 
     expect($resolver->isNameConflict($exception))->toBeFalse();
 });
 
-it('should resolve, restart, and wait for named reusable containers', function () {
+it('should resolve, restart, and wait for named reusable containers', function (): void {
     $resolver = new ReusableContainerResolver;
     $reuseName = 'resolver-heavy-'.str_replace('.', '-', uniqid('', true));
 

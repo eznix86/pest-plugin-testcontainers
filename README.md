@@ -29,9 +29,9 @@
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.4+
 - Docker running locally
-- PestPHP v4
+- PestPHP v5
 
 ## Install
 
